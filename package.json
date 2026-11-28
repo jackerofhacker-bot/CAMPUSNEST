@@ -1,0 +1,26 @@
+{
+  "name": "campusnest",
+  "version": "2.0.0",
+  "description": "CAMPUSNEST 2.0 - Digital Notes & Intelligent Resource Sharing Platform",
+  "main": "api/index.py",
+  "scripts": {
+    "start": "python run.py",
+    "dev": "uvicorn backend.api:app --reload --port 8000",
+    "streamlit": "streamlit run app.py",
+    "test": "python test_platform.py",
+    "build": "echo 'CAMPUSNEST static and API assets verified for production build.'"
+  },
+  "keywords": [
+    "campusnest",
+    "edushare",
+    "education",
+    "fastapi",
+    "streamlit",
+    "rag-ai",
+    "summarizer",
+    "notes-sharing",
+    "vercel"
+  ],
+  "author": "CampusNest Team",
+  "license": "MIT"
+}

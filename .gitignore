@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Environments
+.env
+.env.local
+.env.production
+.venv/
+venv/
+ENV/
+env/
+
+# Streamlit Local Cache
+.streamlit/secrets.toml
+
+# Database WAL and Journal temporary files (Keep seed db)
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node modules
+node_modules/
+package-lock.json
+npm-debug.log*

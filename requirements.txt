@@ -1,0 +1,27 @@
+# ==============================================================================
+# CAMPUSNEST 2.0 - Production Dependencies
+# ==============================================================================
+
+# Core Web & API Frameworks
+fastapi>=0.110.0,<1.0.0
+uvicorn[standard]>=0.28.0,<1.0.0
+pydantic>=2.6.0,<3.0.0
+starlette>=0.36.0,<1.0.0
+python-multipart>=0.0.9
+
+# Streamlit Interactive Dashboard
+streamlit>=1.32.0,<2.0.0
+
+# AI / Machine Learning & NLP
+scikit-learn>=1.4.0,<2.0.0
+numpy>=1.26.0,<3.0.0
+
+# Document & PDF Generation
+reportlab>=4.1.0,<6.0.0
+
+# Data Visualization & Imaging
+plotly>=5.20.0,<8.0.0
+pillow>=10.2.0,<14.0.0
+
+# HTTP & Networking
+requests>=2.31.0

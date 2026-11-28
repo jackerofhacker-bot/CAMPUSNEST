@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMPUSNEST 2.0 • Digital Notes & Intelligent Resource Sharing Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <nav class="cn-navbar">
+    <a href="#" class="cn-brand" onclick="showView('explore'); return false;">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cnGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8B5CF6"/>
+            <stop offset="100%" stop-color="#22D3EE"/>
+          </linearGradient>
+          <linearGradient id="cnGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#A78BFA"/>
+            <stop offset="100%" stop-color="#38BDF8"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="#181D32" stroke="#8B5CF6" stroke-width="1.6"/>
+        <path d="M24 7L13 13.5H35L24 7Z" fill="url(#cnGrad2)"/>
+        <rect x="15" y="14.5" width="2" height="6.5" rx="1" fill="#A78BFA"/>
+        <rect x="21" y="14.5" width="2" height="6.5" rx="1" fill="#A78BFA"/>
+        <rect x="27" y="14.5" width="2" height="6.5" rx="1" fill="#A78BFA"/>
+        <rect x="33" y="14.5" width="2" height="6.5" rx="1" fill="#A78BFA"/>
+        <path d="M12 27.5C16 25.5 21 25.5 24 28C27 25.5 32 25.5 36 27.5V36C32 33.5 27 33.5 24 35.5C21 33.5 16 33.5 12 36V27.5Z" fill="url(#cnGrad1)"/>
+        <path d="M24 28V35.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="24" cy="22" r="2.2" fill="#22D3EE"/>
+        <circle cx="11" cy="19" r="1.6" fill="#22D3EE"/>
+        <circle cx="37" cy="19" r="1.6" fill="#22D3EE"/>
+        <path d="M11 19L15 16.5M37 19L33 16.5M24 20L24 15" stroke="#22D3EE" stroke-width="1.2" stroke-dasharray="1.5 1.5" opacity="0.9"/>
+      </svg>
+      <div>
+        <div class="cn-brand-title">CAMPUS<span>NEST</span> <span class="cn-brand-badge">2.0</span></div>
+        <div class="cn-brand-tagline">Academic Intelligence Platform</div>
+      </div>
+    </a>
+
+    <!-- Center Navigation Tabs -->
+    <div class="cn-nav-tabs">
+      <button class="cn-tab-btn active" data-tab="explore">📖 Explore Notes</button>
+      <button class="cn-tab-btn" data-tab="summarizer">⚡ AI Summariser</button>
+      <button class="cn-tab-btn" data-tab="assistant">🤖 AI Study Tutor</button>
+      <button class="cn-tab-btn" data-tab="pyqs">📝 PYQ Vault</button>
+      <button class="cn-tab-btn" data-tab="community">👥 Community</button>
+    </div>
+
+    <!-- Actions Right -->
+    <div class="cn-nav-actions">
+      <div class="cn-badge-pill">
+        <span>⚡</span> API Online
+      </div>
+      <a href="/docs" target="_blank" class="cn-btn-sm" style="text-decoration: none;">
+        📖 Swagger Docs
+      </a>
+    </div>
+  </nav>
+
+  <main class="cn-container">
+    
+    <!-- Hero Section -->
+    <header class="cn-hero">
+      <div class="cn-hero-badge">
+        <span>✨</span> NEXT-GEN CAMPUS LEARNING ECOSYSTEM
+      </div>
+      <h1 class="cn-hero-title">
+        Your Entire Campus Learning Ecosystem, <br/><span>One Digital Place.</span>
+      </h1>
+      <p class="cn-hero-subtitle">
+        Discover verified lecture notes, download authentic exam papers, analyze study materials with AI summarization, and consult document-grounded tutors.
+      </p>
+
+      <!-- Live Metric Cards -->
+      <div class="cn-metrics-grid">
+        <div class="cn-metric-card">
+          <div class="cn-metric-val" id="metric-total-notes">11+</div>
+          <div class="cn-metric-label">Verified Notes</div>
+        </div>
+        <div class="cn-metric-card">
+          <div class="cn-metric-val" id="metric-total-downloads">1,850+</div>
+          <div class="cn-metric-label">Total Downloads</div>
+        </div>
+        <div class="cn-metric-card">
+          <div class="cn-metric-val" id="metric-avg-rating">4.9</div>
+          <div class="cn-metric-label">Average Rating</div>
+        </div>
+        <div class="cn-metric-card">
+          <div class="cn-metric-val" id="metric-active-users">520+</div>
+          <div class="cn-metric-label">Campus Scholars</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: EXPLORE NOTES & SEARCH -->
+    <section id="view-explore" class="cn-view-panel">
+      <!-- Search & Filters Bar -->
+      <div class="cn-filter-bar">
+        <input type="text" id="filter-search" class="cn-input" placeholder="🔍 Search notes, topics, formulas..." oninput="loadResources()" />
+        <select id="filter-dept" class="cn-select" onchange="loadResources()">
+          <option value="All">All Departments</option>
+          <option value="Computer Science & Engineering">Computer Science & Eng</option>
+          <option value="Artificial Intelligence & Data Science">AI & Data Science</option>
+          <option value="Electronics & Communication">Electronics & Comm</option>
+          <option value="Mechanical Engineering">Mechanical Eng</option>
+          <option value="Mathematics & Sciences">Mathematics & Sciences</option>
+        </select>
+        <select id="filter-sem" class="cn-select" onchange="loadResources()">
+          <option value="All">All Semesters</option>
+          <option value="Semester 1">Semester 1</option>
+          <option value="Semester 2">Semester 2</option>
+          <option value="Semester 3">Semester 3</option>
+          <option value="Semester 4">Semester 4</option>
+          <option value="Semester 5">Semester 5</option>
+          <option value="Semester 6">Semester 6</option>
+        </select>
+        <select id="filter-type" class="cn-select" onchange="loadResources()">
+          <option value="All">All Document Types</option>
+          <option value="Lecture Notes">Lecture Notes</option>
+          <option value="Cheatsheet">Cheatsheet</option>
+          <option value="Question Paper">Question Paper</option>
+        </select>
+        <select id="filter-sort" class="cn-select" onchange="loadResources()">
+          <option value="popularity">Most Popular</option>
+          <option value="rating">Top Rated</option>
+          <option value="latest">Latest Added</option>
+          <option value="title">Alphabetical</option>
+        </select>
+      </div>
+
+      <!-- Resource Cards Grid -->
+      <div id="resources-grid" class="cn-grid"></div>
+    </section>
+
+    <!-- VIEW 2: AI SUMMARISER (5 DISTINCT MODES) -->
+    <section id="view-summarizer" class="cn-view-panel" style="display: none;">
+      <div class="cn-card" style="margin-bottom: 2rem;">
+        <h2 style="font-size: 1.5rem; color: #FFFFFF; margin-bottom: 0.5rem;">⚡ AI Notes Summariser Suite</h2>
+        <p style="color: #94A3B8; font-size: 0.9rem; margin-bottom: 1.5rem;">
+          Select any course notes from your campus vault or paste raw content to generate high-yield study breakdowns.
+        </p>
+
+        <div class="cn-ai-panel">
+          <!-- Left: Input & Options -->
+          <div>
+            <label style="font-size: 0.82rem; font-weight: 700; color: #A78BFA; text-transform: uppercase;">
+              1. Select Course Note from Vault
+            </label>
+            <select id="summary-resource-select" class="cn-select" style="margin: 0.5rem 0 1rem;"></select>
+
+            <label style="font-size: 0.82rem; font-weight: 700; color: #A78BFA; text-transform: uppercase;">
+              Or Paste Custom Text
+            </label>
+            <textarea id="summary-custom-text" class="cn-input" rows="6" placeholder="Paste your lecture notes, article, or textbook excerpts here..." style="margin: 0.5rem 0 1rem; resize: vertical;"></textarea>
+
+            <label style="font-size: 0.82rem; font-weight: 700; color: #A78BFA; text-transform: uppercase;">
+              2. Choose Synthesis Mode
+            </label>
+            <div class="cn-mode-pills">
+              <button class="cn-mode-pill active" onclick="setSummaryMode('executive', this)">Executive Summary</button>
+              <button class="cn-mode-pill" onclick="setSummaryMode('cheatsheet', this)">Revision Cheatsheet</button>
+              <button class="cn-mode-pill" onclick="setSummaryMode('topics', this)">Key Concepts Ranking</button>
+              <button class="cn-mode-pill" onclick="setSummaryMode('definitions', this)">Formulas & Laws</button>
+            </div>
+
+            <button class="cn-btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem;" onclick="executeSummarize()">
+              ⚡ Generate AI Summary
+            </button>
+          </div>
+
+          <!-- Right: Output Card -->
+          <div style="background: #101426; border: 1px solid #232B45; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #22D3EE; text-transform: uppercase; margin-bottom: 0.75rem;">
+              Generated AI Breakdown
+            </div>
+            <div id="summary-output" style="flex: 1; overflow-y: auto;">
+              <div style="color: #64748B; text-align: center; padding-top: 5rem;">
+                Select notes and click "Generate AI Summary" to view results here.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: AI STUDY ASSISTANT (RAG) -->
+    <section id="view-assistant" class="cn-view-panel" style="display: none;">
+      <div class="cn-chat-container">
+        <div class="cn-chat-header">
+          <div>
+            <div style="font-size: 1.1rem; font-weight: 700; color: #FFFFFF;">🤖 CAMPUSNEST AI Academic Tutor</div>
+            <div style="font-size: 0.75rem; color: #22D3EE;">Grounded in Verified Course Notes & Past Question Papers</div>
+          </div>
+          <span class="cn-badge-pill">RAG Engine v3.0</span>
+        </div>
+
+        <div id="chat-messages" class="cn-chat-messages">
+          <div class="cn-message assistant">
+            <div style="width: 32px; height: 32px; border-radius: 50%; background: #22D3EE; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; color: #0A0D17; font-weight: bold;">
+              🤖
+            </div>
+            <div class="cn-message-bubble">
+              Welcome to <strong>CAMPUSNEST AI Tutor</strong>! I am cross-referenced with your university's verified syllabus, lecture notes, and past question papers. What concept can I explain for you today?
+            </div>
+          </div>
+        </div>
+
+        <div class="cn-chat-input-bar">
+          <input type="text" id="chat-input-field" class="cn-input" placeholder="Ask a question (e.g., 'Explain gradient descent update rule' or 'What is BCNF?')..." onkeydown="if(event.key === 'Enter') sendChatMessage();" />
+          <button class="cn-btn-primary" onclick="sendChatMessage()">
+            Send
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PYQ VAULT -->
+    <section id="view-pyqs" class="cn-view-panel" style="display: none;">
+      <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.5rem; color: #FFFFFF;">📝 Previous Year Question Paper Vault</h2>
+        <p style="color: #94A3B8; font-size: 0.9rem;">
+          Verified university mid-term and semester-end examination papers with rubrics.
+        </p>
+      </div>
+      <div id="pyq-grid" class="cn-grid"></div>
+    </section>
+
+    <!-- VIEW 5: COMMUNITY FORUM -->
+    <section id="view-community" class="cn-view-panel" style="display: none;">
+      <div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="font-size: 1.5rem; color: #FFFFFF;">👥 Student Discussions & Peer Q&A</h2>
+          <p style="color: #94A3B8; font-size: 0.9rem;">
+            Collaborate with peers, ask questions, and share study insights across departments.
+          </p>
+        </div>
+      </div>
+      <div id="community-posts-container"></div>
+    </section>
+
+    <!-- Desktop Streamlit App Info Banner -->
+    <aside style="margin-top: 3.5rem; background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(34, 211, 238, 0.08)); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div style="font-size: 1.05rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.25rem;">
+          💻 Prefer the Native Streamlit Desktop Experience?
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+          Run <code>python run.py</code> or <code>streamlit run app.py</code> locally for the full multi-page desktop UI with interactive Plotly analytics.
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="/docs" target="_blank" class="cn-btn-sm">
+          API Documentation
+        </a>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer class="cn-footer">
+    <div style="margin-bottom: 0.5rem; font-weight: 700; color: #FFFFFF;">
+      CAMPUSNEST 2.0 • Digital Notes & Intelligent Resource Sharing Platform
+    </div>
+    <div>Your Knowledge. Your Community. Your Growth. &bull; Ready for Vercel Serverless Deployment.</div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
