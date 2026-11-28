@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 from typing import Optional, List
 import os
@@ -8,7 +8,7 @@ import shutil
 
 try:
     from backend.database import (
-        get_resources, get_resource_by_id, add_resource, record_download,
+        init_db, get_resources, get_resource_by_id, add_resource, record_download,
         toggle_bookmark, is_bookmarked, get_user_bookmarks, add_rating,
         get_community_posts, add_community_post, upvote_post, add_community_reply,
         get_reports, add_report, get_dashboard_metrics, get_platform_analytics,
@@ -18,7 +18,7 @@ try:
     from backend.text_extractor import extract_text_from_file, extract_text_from_pdf_bytes
 except ImportError:
     from database import (
-        get_resources, get_resource_by_id, add_resource, record_download,
+        init_db, get_resources, get_resource_by_id, add_resource, record_download,
         toggle_bookmark, is_bookmarked, get_user_bookmarks, add_rating,
         get_community_posts, add_community_post, upvote_post, add_community_reply,
         get_reports, add_report, get_dashboard_metrics, get_platform_analytics,
@@ -27,10 +27,19 @@ except ImportError:
     from ai_engine import EduAIEngine
     from text_extractor import extract_text_from_file, extract_text_from_pdf_bytes
 
+# Initialize database on startup
+try:
+    init_db()
+except Exception as e:
+    print(f"[CampusNest DB Init Warning]: {e}")
+
 app = FastAPI(
     title="CampusNest API",
     description="Backend REST API for CampusNest Digital Notes and Intelligent Resource Sharing Platform",
-    version="3.0.0"
+    version="3.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json"
 )
 
 # CORS
@@ -82,6 +91,8 @@ class CommunityReplyRequest(BaseModel):
 
 # Endpoints
 @app.get("/")
+@app.get("/api")
+@app.get("/api/")
 def root():
     return {
         "platform": "CAMPUSNEST",
@@ -90,6 +101,14 @@ def root():
         "status": "online",
         "version": "3.0.0"
     }
+
+@app.get("/api/docs", include_in_schema=False)
+def api_docs_redirect():
+    return RedirectResponse(url="/docs")
+
+@app.get("/api/openapi.json", include_in_schema=False)
+def api_openapi_redirect():
+    return RedirectResponse(url="/openapi.json")
 
 @app.get("/api/resources")
 def list_resources(
