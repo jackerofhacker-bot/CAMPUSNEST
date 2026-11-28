@@ -14,8 +14,8 @@ def run_fastapi():
 
 def main():
     print("=" * 65)
-    print("🎓  EDUSHARE AI - Intelligent Educational Platform  🎓")
-    print("    'Your Knowledge. Your Community. Your Growth.'")
+    print("🏛️  CAMPUSNEST 2.0 - Academic Intelligence Platform  🏛️")
+    print("    'Your Campus. Your Resources. Your Community.'")
     print("=" * 65)
     
     # 1. Start FastAPI backend service in background thread
@@ -27,7 +27,7 @@ def main():
     time.sleep(1)
 
     # 2. Launch Streamlit UI
-    print("🚀 [Web Interface] Launching EduShare AI Streamlit Application...")
+    print("🚀 [Web Interface] Launching CAMPUSNEST 2.0 Streamlit Application...")
     print("🌐 [Web URL]       Access platform at: http://localhost:8501")
     print("=" * 65)
     
@@ -35,7 +35,7 @@ def main():
     try:
         subprocess.run(cmd)
     except KeyboardInterrupt:
-        print("\n👋 EduShare AI server stopped gracefully.")
+        print("\n👋 CAMPUSNEST 2.0 server stopped gracefully.")
 
 if __name__ == "__main__":
     main()

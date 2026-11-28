@@ -1,0 +1,14 @@
+# ==============================================================================
+# CAMPUSNEST 2.0 - Local Development & Desktop Streamlit Dependencies
+# Install with: pip install -r requirements-local.txt
+# ==============================================================================
+
+# 1. Base API dependencies
+-r requirements.txt
+
+# 2. Local Interactive Streamlit Dashboard
+streamlit>=1.32.0,<2.0.0
+
+# 3. Data Visualization & Charts for Streamlit
+plotly>=5.20.0,<8.0.0
+pillow>=10.2.0,<14.0.0

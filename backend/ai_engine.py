@@ -1,12 +1,88 @@
 import re
-import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+import math
+from collections import Counter
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# LIGHTWEIGHT PURE-PYTHON TF-IDF & VECTOR UTILITIES
+# Zero external dependencies (no scipy, no scikit-learn, no numpy)
+# Eliminates oversized dependencies and guarantees fast serverless cold starts.
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+def _tokenize(text: str) -> list:
+    """Extract lowercase alphanumeric tokens."""
+    return [t.lower() for t in re.findall(r'\b[a-zA-Z0-9_]{2,}\b', text)]
+
+def _rank_sentences_by_tfidf(sentences: list, stop_words: set) -> list:
+    """Ranks sentences by TF-IDF importance scores in pure Python."""
+    if not sentences:
+        return []
+    doc_tokens = [_tokenize(s) for s in sentences]
+    N = len(sentences)
+    df = Counter()
+    for dt in doc_tokens:
+        for t in set(dt):
+            if t not in stop_words:
+                df[t] += 1
+
+    idf = {term: math.log((1 + N) / (1 + count)) + 1.0 for term, count in df.items()}
+
+    scores = []
+    for dt in doc_tokens:
+        score = 0.0
+        filtered = [t for t in dt if t not in stop_words]
+        tf = Counter(filtered)
+        tot = len(filtered) or 1
+        for term, cnt in tf.items():
+            if term in idf:
+                score += (cnt / tot) * idf[term]
+        scores.append(score)
+    return scores
+
+def _compute_cosine_similarity(query: str, corpus: list, stop_words: set) -> list:
+    """Computes cosine similarity between a query and a document corpus in pure Python."""
+    if not corpus:
+        return []
+    q_tokens = [t for t in _tokenize(query) if t not in stop_words]
+    corp_tokens = [[t for t in _tokenize(doc) if t not in stop_words] for doc in corpus]
+    N = len(corpus)
+
+    df = Counter()
+    for ct in corp_tokens:
+        for t in set(ct):
+            df[t] += 1
+    for t in set(q_tokens):
+        df[t] = df.get(t, 0)
+
+    vocab = {term: i for i, term in enumerate(sorted(df.keys()))}
+    idf = {term: math.log((1 + N) / (1 + df[term])) + 1.0 for term in vocab}
+
+    def to_vec(tokens):
+        vec = [0.0] * len(vocab)
+        if not tokens:
+            return vec
+        tf = Counter(tokens)
+        tot = len(tokens)
+        norm_sq = 0.0
+        for t, cnt in tf.items():
+            if t in vocab:
+                val = (cnt / tot) * idf[t]
+                vec[vocab[t]] = val
+                norm_sq += val * val
+        norm = math.sqrt(norm_sq) or 1.0
+        return [v / norm for v in vec]
+
+    q_vec = to_vec(q_tokens)
+    similarities = []
+    for ct in corp_tokens:
+        d_vec = to_vec(ct)
+        sim = sum(a * b for a, b in zip(q_vec, d_vec))
+        similarities.append(sim)
+    return similarities
 
 class EduAIEngine:
     def __init__(self):
         self.stop_words = {
-            'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'in', 'of', 'for', 
+            'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'in', 'of', 'for',
             'with', 'to', 'from', 'by', 'as', 'it', 'that', 'this', 'are', 'was', 'were',
             'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'but', 'if'
         }
@@ -46,7 +122,7 @@ class EduAIEngine:
         sentences = self.split_sentences(text)
         if not sentences:
             return {"summary": "Insufficient text provided for summarization.", "bullet_points": []}
-            
+
         if len(sentences) <= max_sentences:
             return {
                 "summary": " ".join(sentences),
@@ -55,21 +131,18 @@ class EduAIEngine:
                 "reduction_ratio": "0%"
             }
 
-        # TF-IDF ranking of sentences
-        vectorizer = TfidfVectorizer(stop_words='english')
         try:
-            tfidf_matrix = vectorizer.fit_transform(sentences)
-            scores = np.array(tfidf_matrix.sum(axis=1)).flatten()
-            top_indices = np.argsort(scores)[::-1][:max_sentences]
+            scores = _rank_sentences_by_tfidf(sentences, self.stop_words)
+            top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:max_sentences]
             # Keep original chronological order
             top_indices = sorted(top_indices)
             selected_sents = [sentences[i] for i in top_indices]
-            
+
             summary_text = " ".join(selected_sents)
             original_words = len(text.split())
             summary_words = len(summary_text.split())
             reduction = round((1 - (summary_words / max(original_words, 1))) * 100, 1)
-            
+
             return {
                 "summary": summary_text,
                 "bullet_points": selected_sents,
@@ -89,29 +162,29 @@ class EduAIEngine:
         """Module-by-module comprehensive breakdown."""
         paras = self.split_paragraphs(text)
         structured_modules = []
-        
+
         for idx, p in enumerate(paras[:6]):
             # Find a topic title or synthesize one
             sents = self.split_sentences(p)
             first_sent = sents[0] if sents else f"Module Section {idx+1}"
-            
+
             # Extract heading words
             heading = first_sent[:60].strip()
             if not heading.endswith(('.', ':', '?')):
                 heading = heading.rstrip() + "..."
-            
+
             # Key points
             bullets = sents[1:4] if len(sents) > 1 else sents
             if not bullets:
                 bullets = [p[:150] + "..."]
-                
+
             structured_modules.append({
                 "module_num": f"Unit / Section {idx + 1}",
                 "heading": heading,
                 "overview": p[:300] + ("..." if len(p) > 300 else ""),
                 "key_points": bullets
             })
-            
+
         return structured_modules
 
     def extract_key_topics(self, text: str, top_k: int = 8) -> list:
@@ -119,22 +192,17 @@ class EduAIEngine:
         sentences = self.split_sentences(text)
         if not sentences:
             return []
-            
+
         try:
-            vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words='english', max_features=100)
-            tfidf = vectorizer.fit_transform([text])
-            feature_names = vectorizer.get_feature_names_out()
-            scores = tfidf.toarray()[0]
-            
-            # Sort by score
-            ranked_idx = np.argsort(scores)[::-1][:top_k]
-            
+            tokens = [t.title() for t in _tokenize(text) if t not in self.stop_words and len(t) > 3]
+            if not tokens:
+                return []
+            counts = Counter(tokens)
+            top_terms = counts.most_common(top_k)
             topics = []
-            for i in ranked_idx:
-                term = feature_names[i].title()
-                score = round(float(scores[i]) * 100, 1)
-                
-                # Find an exemplary sentence containing this term
+            max_c = top_terms[0][1] if top_terms else 1
+            for term, cnt in top_terms:
+                score = round((cnt / max_c) * 95.0, 1)
                 context = ""
                 for s in sentences:
                     if term.lower() in s.lower():
@@ -142,10 +210,9 @@ class EduAIEngine:
                         break
                 if not context and sentences:
                     context = sentences[0]
-                    
                 topics.append({
                     "topic": term,
-                    "relevance_score": min(score * 2.2, 99.0), # scale for visual meter
+                    "relevance_score": min(max(score, 60.0), 99.0),
                     "context": context
                 })
             return topics
@@ -157,11 +224,11 @@ class EduAIEngine:
     def generate_revision_cheatsheet(self, text: str) -> dict:
         """Creates high-yield bulleted revision notes and memory triggers."""
         sentences = self.split_sentences(text)
-        
+
         exam_tips = []
         formulas_or_laws = []
         must_know = []
-        
+
         for s in sentences:
             s_lower = s.lower()
             if any(k in s_lower for k in ['formula', 'equation', 'o(', 'complexity', 'theorem', 'law', 'equal to', '=']):
@@ -170,7 +237,7 @@ class EduAIEngine:
                 exam_tips.append(s)
             elif any(k in s_lower for k in ['is called', 'is defined as', 'refers to', 'consists of', 'primary', 'fundamental']):
                 must_know.append(s)
-                
+
         # Fallbacks
         if not must_know and sentences:
             must_know = sentences[:4]
@@ -178,7 +245,7 @@ class EduAIEngine:
             exam_tips = sentences[4:8]
         if not formulas_or_laws and len(sentences) > 8:
             formulas_or_laws = sentences[8:11]
-            
+
         return {
             "core_principles": must_know[:5],
             "high_yield_exam_points": exam_tips[:5],
@@ -189,9 +256,9 @@ class EduAIEngine:
         """Finds definitions, theorems, and mathematical identities."""
         sentences = self.split_sentences(text)
         definitions = []
-        
+
         pattern = re.compile(r'([A-Z][a-zA-Z\s]{2,25})\s+(is defined as|refers to|is the process of|represents|is an?|denotes)\s+(.*)', re.IGNORECASE)
-        
+
         for s in sentences:
             match = pattern.search(s)
             if match:
@@ -203,7 +270,7 @@ class EduAIEngine:
                     "definition": f"{connector.capitalize()} {definition}",
                     "full_sentence": s
                 })
-                
+
         # If regex yields too few, extract sentences with strong semantic cues
         if len(definitions) < 3:
             for s in sentences:
@@ -223,7 +290,7 @@ class EduAIEngine:
                         })
                 if len(definitions) >= 6:
                     break
-                    
+
         return definitions[:6]
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -238,13 +305,13 @@ class EduAIEngine:
         """
         all_chunks = []
         chunk_sources = []
-        
+
         for doc in context_docs:
             doc_id = doc.get('id', 0)
             doc_title = doc.get('title', 'Academic Document')
             doc_subject = doc.get('subject', 'General')
             text = doc.get('text', '')
-            
+
             paras = self.split_paragraphs(text)
             for idx, p in enumerate(paras):
                 if len(p.split()) > 8:
@@ -256,23 +323,19 @@ class EduAIEngine:
                         "section_index": idx + 1,
                         "snippet": p
                     })
-                    
+
         if not all_chunks:
             return self._general_ai_answer(query)
-            
+
         try:
-            vectorizer = TfidfVectorizer(stop_words='english')
-            tfidf_matrix = vectorizer.fit_transform(all_chunks)
-            query_vec = vectorizer.transform([query])
-            
-            similarities = cosine_similarity(query_vec, tfidf_matrix).flatten()
-            top_k_indices = np.argsort(similarities)[::-1][:3]
-            
+            similarities = _compute_cosine_similarity(query, all_chunks, self.stop_words)
+            top_k_indices = sorted(range(len(similarities)), key=lambda i: similarities[i], reverse=True)[:3]
+
             top_match_score = float(similarities[top_k_indices[0]]) if len(top_k_indices) > 0 else 0.0
-            
+
             citations = []
             retrieved_texts = []
-            
+
             for idx in top_k_indices:
                 score = round(float(similarities[idx]) * 100, 1)
                 if score > 5.0 or len(citations) == 0:
@@ -285,11 +348,11 @@ class EduAIEngine:
                         "confidence": min(max(score * 1.5, 65.0), 98.5)
                     })
                     retrieved_texts.append(src["snippet"])
-                    
+
             # Synthesize answer
             primary_passage = retrieved_texts[0] if retrieved_texts else ""
             answer = self._synthesize_rag_response(query, primary_passage, citations)
-            
+
             return {
                 "answer": answer,
                 "citations": citations,
@@ -302,9 +365,9 @@ class EduAIEngine:
     def _synthesize_rag_response(self, query: str, context: str, citations: list) -> str:
         sents = self.split_sentences(context)
         explanation = " ".join(sents[:3]) if sents else context
-        
+
         doc_name = citations[0]['doc_title'] if citations else 'your uploaded notes'
-        
+
         response = f"""**Academic Synthesis:**
 
 Based directly on **{doc_name}**, here is the comprehensive explanation:
@@ -322,7 +385,7 @@ Based directly on **{doc_name}**, here is the comprehensive explanation:
     def _general_ai_answer(self, query: str) -> dict:
         """Domain academic knowledge fallback."""
         q_lower = query.lower()
-        
+
         if 'tcp' in q_lower and 'udp' in q_lower:
             ans = """**Comparison: TCP vs. UDP**
 
@@ -412,25 +475,22 @@ Regarding **"{query}"**:
         """
         if not all_resources:
             return []
-            
+
         target = next((r for r in all_resources if r['id'] == target_resource_id), None)
         if not target:
             # Return top rated as fallback
             sorted_res = sorted(all_resources, key=lambda x: (x.get('rating_avg', 0), x.get('downloads_count', 0)), reverse=True)
             return sorted_res[:top_n]
-            
+
         corpus = []
         for r in all_resources:
             text = f"{r.get('title', '')} {r.get('subject', '')} {r.get('department', '')} {r.get('tags', '')} {r.get('description', '')}"
             corpus.append(text)
-            
+
         try:
-            vectorizer = TfidfVectorizer(stop_words='english')
-            tfidf_matrix = vectorizer.fit_transform(corpus)
-            
-            target_idx = [i for i, r in enumerate(all_resources) if r['id'] == target_resource_id][0]
-            sim_scores = cosine_similarity(tfidf_matrix[target_idx], tfidf_matrix).flatten()
-            
+            target_text = f"{target.get('title', '')} {target.get('subject', '')} {target.get('department', '')} {target.get('tags', '')} {target.get('description', '')}"
+            sim_scores = _compute_cosine_similarity(target_text, corpus, self.stop_words)
+
             # Blend with popularity
             blended_scores = []
             for i, score in enumerate(sim_scores):
@@ -438,10 +498,10 @@ Regarding **"{query}"**:
                     continue
                 pop_bonus = (all_resources[i].get('rating_avg', 3.0) / 5.0) * 0.15 + (min(all_resources[i].get('downloads_count', 0), 200) / 200) * 0.1
                 blended_scores.append((i, score + pop_bonus))
-                
+
             blended_scores.sort(key=lambda x: x[1], reverse=True)
             rec_indices = [idx for idx, _ in blended_scores[:top_n]]
-            
+
             return [all_resources[i] for i in rec_indices]
         except Exception:
             # Fallback by subject match
@@ -471,11 +531,9 @@ Regarding **"{query}"**:
 
         questions = []
         # Extract informative sentences
-        vectorizer = TfidfVectorizer(stop_words='english')
         try:
-            tfidf_matrix = vectorizer.fit_transform(sents)
-            scores = np.array(tfidf_matrix.sum(axis=1)).flatten()
-            top_idxs = np.argsort(scores)[::-1][:6]
+            scores = _rank_sentences_by_tfidf(sents, self.stop_words)
+            top_idxs = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:6]
         except Exception:
             top_idxs = list(range(min(len(sents), 6)))
 
@@ -492,7 +550,7 @@ Regarding **"{query}"**:
             if len(cleaned_target) > 100:
                 cleaned_target = cleaned_target[:95] + "..."
             t_type, t_q, t_hint = templates[i % len(templates)]
-            
+
             questions.append({
                 "type": t_type,
                 "difficulty": ["Medium", "Hard", "Exam Standard"][i % 3],
@@ -538,12 +596,9 @@ Regarding **"{query}"**:
 
         # TF-IDF Matching across pages
         try:
-            corpus = [question] + pages
-            vec = TfidfVectorizer(stop_words='english')
-            tfidf = vec.fit_transform(corpus)
-            sims = cosine_similarity(tfidf[0:1], tfidf[1:]).flatten()
-            best_page_idx = int(np.argmax(sims))
-            best_score = float(sims[best_page_idx])
+            sims = _compute_cosine_similarity(question, pages, self.stop_words)
+            best_page_idx = max(range(len(sims)), key=lambda i: sims[i]) if sims else 0
+            best_score = float(sims[best_page_idx]) if sims else 0.55
             best_page_content = pages[best_page_idx]
         except Exception:
             best_page_idx = 0

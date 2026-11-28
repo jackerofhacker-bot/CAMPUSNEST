@@ -1,0 +1,40 @@
+# ==============================================================================
+# .vercelignore - Files excluded from Vercel Serverless Function Deployment
+# Reduces deployment bundle size and build time
+# ==============================================================================
+
+# Local Streamlit UI application (Run locally via requirements-local.txt)
+app.py
+.streamlit/
+requirements-local.txt
+
+# Test scripts and temporary tests
+test_platform.py
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+backend/__pycache__/
+
+# Git, IDE and Environment
+.git/
+.github/
+.venv/
+venv/
+.env
+.env.local
+.env.production
+.idea/
+.vscode/
+
+# SQLite Journal / WAL Temporary Files
+*.db-journal
+*.db-wal
+*.db-shm
+
+# OS generated files
+.DS_Store
+Thumbs.db
